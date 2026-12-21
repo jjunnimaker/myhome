@@ -1,8 +1,8 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: system-ui, 'Malgun Gothic', sans-serif;
-  background: #f6f7f4;
-  color: #1f2a24;
+  font-family: 'Gothic A1', 'Malgun Gothic', sans-serif;
+  background: #f2f4f3;
+  color: #16211d;
   word-break: keep-all;
 }

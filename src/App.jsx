@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { places, REGIONS, CATEGORIES } from './data/places'
+import { places, REGIONS, CATEGORIES, POPULAR_IDS } from './data/tours'
+import CategoryIcon from './CategoryIcon'
 import './App.css'
 
 const STORAGE_KEY = 'favorites'
@@ -7,10 +8,23 @@ const STORAGE_KEY = 'favorites'
 function loadFavorites() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    return Array.isArray(saved) ? saved : []
+    // 예전에 저장한 숫자 번호는 버리고 문자열 contentid만 남깁니다.
+    return Array.isArray(saved) ? saved.filter((id) => typeof id === 'string') : []
   } catch {
     return []
   }
+}
+
+function Chips({ label, options, value, onPick, className }) {
+  return (
+    <div className={className} role="group" aria-label={label}>
+      {['전체', ...options].map((name) => (
+        <button key={name} type="button" aria-pressed={value === name} onClick={() => onPick(name)}>
+          {name}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 function PlaceCard({ place, liked, onToggle }) {
@@ -21,11 +35,13 @@ function PlaceCard({ place, liked, onToggle }) {
       {place.image && !broken ? (
         <img src={place.image} alt="" onError={() => setBroken(true)} />
       ) : (
-        <div className="no-image" aria-hidden="true">{CATEGORIES[place.category]}</div>
+        <div className="no-image">
+          <CategoryIcon category={place.category} />
+        </div>
       )}
       <div className="card-body">
         <div className="card-title">
-          <h3>{place.name}</h3>
+          <h2>{place.name}</h2>
           <button
             type="button"
             className="heart"
@@ -33,11 +49,24 @@ function PlaceCard({ place, liked, onToggle }) {
             aria-label={`${place.name} 찜하기`}
             onClick={() => onToggle(place.id)}
           >
-            {liked ? '♥' : '♡'}
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" />
+            </svg>
           </button>
         </div>
-        <p className="tags">{place.region} · {place.category}</p>
-        <p>{place.summary}</p>
+        <p className="tags">
+          <span className="region">{place.region}</span>
+          <span className="category">{place.category}</span>
+        </p>
+        {place.summary && <p className="summary">{place.summary}</p>}
+        {place.address && <p className="contact">{place.address}</p>}
+        {place.tel && <p className="contact">전화 {place.tel}</p>}
+        {place.credit && !broken && (
+          <p className="credit">
+            사진: <a href={place.credit.source} target="_blank" rel="noreferrer">{place.credit.author}</a>,{' '}
+            <a href={place.credit.licenseUrl} target="_blank" rel="noreferrer">{place.credit.license}</a> (잘라서 표시)
+          </p>
+        )}
       </div>
     </li>
   )
@@ -67,51 +96,59 @@ function App() {
       (region === '전체' || p.region === region) &&
       (category === '전체' || p.category === category) &&
       (!onlyLiked || favorites.includes(p.id)) &&
-      [p.name, ...p.keywords].some((text) => text.toLowerCase().includes(word)),
+      [p.name, p.address].some((text) => text.toLowerCase().includes(word)),
   )
-
-  const renderList = (list) => (
-    <ul className="cards">
-      {list.map((p) => (
-        <PlaceCard key={p.id} place={p} liked={favorites.includes(p.id)} onToggle={toggle} />
-      ))}
-    </ul>
-  )
+  const empty = results.length === 0
+  const shown = empty ? places.filter((p) => POPULAR_IDS.includes(p.id)) : results
 
   return (
     <main>
-      <h1>이번 주말 어디 갈까?</h1>
+      <header className="sign">
+        <div className="sign-inner">
+          <h1>이번 주말 어디 갈까?</h1>
+          <Chips className="regions" label="지역" options={Object.values(REGIONS)} value={region} onPick={setRegion} />
+        </div>
+      </header>
 
-      <div className="controls">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="여행지 이름이나 키워드 검색"
-          aria-label="검색"
+      <input
+        className="search"
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="여행지 이름이나 주소 검색"
+        aria-label="여행지 검색"
+      />
+
+      <div className="filters">
+        <Chips
+          className="categories"
+          label="카테고리"
+          options={Object.values(CATEGORIES)}
+          value={category}
+          onPick={setCategory}
         />
-        <select value={region} onChange={(e) => setRegion(e.target.value)} aria-label="지역">
-          <option value="전체">지역 전체</option>
-          {REGIONS.map((r) => <option key={r}>{r}</option>)}
-        </select>
-        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="카테고리">
-          <option value="전체">카테고리 전체</option>
-          {Object.keys(CATEGORIES).map((c) => <option key={c}>{c}</option>)}
-        </select>
-        <label>
-          <input type="checkbox" checked={onlyLiked} onChange={(e) => setOnlyLiked(e.target.checked)} />
-          찜한 곳만 보기 ({favorites.length})
-        </label>
+        <button
+          type="button"
+          className="only-liked"
+          aria-pressed={onlyLiked}
+          onClick={() => setOnlyLiked(!onlyLiked)}
+        >
+          찜한 곳만 보기 {favorites.length}
+        </button>
       </div>
 
-      {results.length > 0 ? (
-        renderList(results)
-      ) : (
-        <>
-          <p className="empty">조건에 맞는 여행지가 없어요. 대신 인기 여행지를 둘러보세요.</p>
-          {renderList(places.filter((p) => p.popular).slice(0, 3))}
-        </>
+      {empty && (
+        <div className="empty" role="status">
+          <strong>조건에 맞는 여행지가 없어요</strong>
+          <p>대신 인기 여행지 3곳을 둘러보세요.</p>
+        </div>
       )}
+
+      <ul className="cards">
+        {shown.map((p) => (
+          <PlaceCard key={p.id} place={p} liked={favorites.includes(p.id)} onToggle={toggle} />
+        ))}
+      </ul>
     </main>
   )
 }

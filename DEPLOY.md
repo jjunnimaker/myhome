@@ -59,6 +59,6 @@ https://dash.cloudflare.com 에서 가입하거나 로그인합니다.
 
 ## 참고
 
-- 배포 전에 [src/data/places.js](src/data/places.js)의 소개 문구가 맞는지 확인합니다.
+- 배포 전에 [src/data/mockTours.json](src/data/mockTours.json)의 가상 정보(전화번호, 주소, 소개 문구)가 맞는지 확인합니다.
 - Cloudflare는 새 프로젝트에 Workers 방식을 권합니다. 이 안내는 더 간단한 Pages 방식입니다.
 - 화면의 버튼 이름은 바뀔 수 있습니다. 공식 안내: https://developers.cloudflare.com/pages/get-started/git-integration/
