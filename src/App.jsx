@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { places, REGIONS, CATEGORIES, POPULAR_IDS } from './data/tours'
+import { REGION_NAMES, CATEGORIES, sampleData, loadTours, loadOverview } from './data/tours'
 import CategoryIcon from './CategoryIcon'
 import './App.css'
 
@@ -27,13 +27,35 @@ function Chips({ label, options, value, onPick, className }) {
   )
 }
 
-function PlaceCard({ place, liked, onToggle }) {
+// 목록 응답에는 소개가 없어서, 누른 곳만 불러와 하루 호출 한도를 아낍니다.
+function Overview({ id }) {
+  const [state, setState] = useState({ status: 'idle', text: '' })
+
+  const load = async () => {
+    setState({ status: 'loading', text: '' })
+    try {
+      setState({ status: 'done', text: await loadOverview(id) })
+    } catch {
+      setState({ status: 'error', text: '' })
+    }
+  }
+
+  if (state.status === 'done') return <p className="summary">{state.text || '등록된 소개가 없어요.'}</p>
+
+  return (
+    <button type="button" className="more" onClick={load} disabled={state.status === 'loading'}>
+      {state.status === 'loading' ? '불러오는 중…' : state.status === 'error' ? '소개 다시 불러오기' : '소개 보기'}
+    </button>
+  )
+}
+
+function PlaceCard({ place, live, liked, onToggle }) {
   const [broken, setBroken] = useState(false)
 
   return (
     <li className="card">
       {place.image && !broken ? (
-        <img src={place.image} alt="" onError={() => setBroken(true)} />
+        <img className={place.noCrop ? 'no-crop' : undefined} src={place.image} alt="" onError={() => setBroken(true)} />
       ) : (
         <div className="no-image">
           <CategoryIcon category={place.category} />
@@ -59,6 +81,7 @@ function PlaceCard({ place, liked, onToggle }) {
           <span className="category">{place.category}</span>
         </p>
         {place.summary && <p className="summary">{place.summary}</p>}
+        {live && <Overview id={place.id} />}
         {place.address && <p className="contact">{place.address}</p>}
         {place.tel && <p className="contact">전화 {place.tel}</p>}
         {place.credit && !broken && (
@@ -66,6 +89,9 @@ function PlaceCard({ place, liked, onToggle }) {
             사진: <a href={place.credit.source} target="_blank" rel="noreferrer">{place.credit.author}</a>,{' '}
             <a href={place.credit.licenseUrl} target="_blank" rel="noreferrer">{place.credit.license}</a> (잘라서 표시)
           </p>
+        )}
+        {live && place.image && !broken && (
+          <p className="credit">사진: 한국관광공사{place.license && ` (${place.license})`}</p>
         )}
       </div>
     </li>
@@ -78,6 +104,17 @@ function App() {
   const [category, setCategory] = useState('전체')
   const [onlyLiked, setOnlyLiked] = useState(false)
   const [favorites, setFavorites] = useState(loadFavorites)
+  const [data, setData] = useState({ status: 'loading', places: [], popularIds: [] })
+
+  useEffect(() => {
+    let ignore = false
+    loadTours()
+      .then((tours) => !ignore && setData({ status: 'live', ...tours }))
+      .catch((error) => !ignore && setData({ status: 'sample', reason: error.message, ...sampleData }))
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   useEffect(() => {
     try {
@@ -90,6 +127,11 @@ function App() {
   const toggle = (id) =>
     setFavorites((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
 
+  const { status, places, popularIds } = data
+  const loading = status === 'loading'
+  // 지금 목록에 없는 찜(끝난 축제 등)은 저장해 두되 개수에서는 뺍니다.
+  const likedCount = places.filter((p) => favorites.includes(p.id)).length
+
   const word = query.trim().toLowerCase()
   const results = places.filter(
     (p) =>
@@ -98,15 +140,15 @@ function App() {
       (!onlyLiked || favorites.includes(p.id)) &&
       [p.name, p.address].some((text) => text.toLowerCase().includes(word)),
   )
-  const empty = results.length === 0
-  const shown = empty ? places.filter((p) => POPULAR_IDS.includes(p.id)) : results
+  const empty = !loading && results.length === 0
+  const shown = empty ? places.filter((p) => popularIds.includes(p.id)) : results
 
   return (
     <main>
       <header className="sign">
         <div className="sign-inner">
           <h1>이번 주말 어디 갈까?</h1>
-          <Chips className="regions" label="지역" options={Object.values(REGIONS)} value={region} onPick={setRegion} />
+          <Chips className="regions" label="지역" options={REGION_NAMES} value={region} onPick={setRegion} />
         </div>
       </header>
 
@@ -133,20 +175,29 @@ function App() {
           aria-pressed={onlyLiked}
           onClick={() => setOnlyLiked(!onlyLiked)}
         >
-          찜한 곳만 보기 {favorites.length}
+          찜한 곳만 보기 {loading ? '' : likedCount}
         </button>
       </div>
+
+      {loading && (
+        <p className="notice" role="status">여행지를 불러오는 중…</p>
+      )}
+      {status === 'sample' && (
+        <p className="notice" role="status">
+          실제 관광정보를 불러오지 못해 <strong>예시 데이터</strong>를 보여주고 있어요. ({data.reason})
+        </p>
+      )}
 
       {empty && (
         <div className="empty" role="status">
           <strong>조건에 맞는 여행지가 없어요</strong>
-          <p>대신 인기 여행지 3곳을 둘러보세요.</p>
+          {shown.length > 0 && <p>대신 인기 여행지를 둘러보세요.</p>}
         </div>
       )}
 
       <ul className="cards">
         {shown.map((p) => (
-          <PlaceCard key={p.id} place={p} liked={favorites.includes(p.id)} onToggle={toggle} />
+          <PlaceCard key={p.id} place={p} live={status === 'live'} liked={favorites.includes(p.id)} onToggle={toggle} />
         ))}
       </ul>
     </main>

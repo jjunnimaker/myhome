@@ -20,6 +20,13 @@ npm run dev
 
 http://localhost:5173 을 엽니다. 끌 때는 `Ctrl + C`를 누릅니다.
 
+## 관광 API 인증키
+
+- **내 컴퓨터:** `.env.local`의 `TOUR_API_KEY=` 뒤에 공공데이터포털의 일반 인증키(Decoding)를 붙여넣고 저장합니다. 이 파일은 Git에 올라가지 않습니다.
+- **Cloudflare:** 프로젝트의 `Settings` → `Variables and Secrets`에서 `TOUR_API_KEY`를 `Secret`으로 추가한 뒤 다시 배포합니다.
+- 키가 없거나 호출이 실패하면 화면에 안내 문구와 함께 예시 데이터가 나옵니다.
+- `/api` 주소는 [functions/api](functions/api)의 Pages Functions가 처리합니다. `npm run preview`에서는 동작하지 않습니다.
+
 ## 배포 순서
 
 ### 1. GitHub에 올리기

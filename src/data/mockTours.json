@@ -3,7 +3,7 @@
     {
       "contentid": "126508",
       "contenttypeid": "12",
-      "areacode": "1",
+      "lDongRegnCd": "11",
       "title": "경복궁",
       "addr1": "서울특별시 종로구 사직로 161",
       "tel": "02-0000-0001",
@@ -15,7 +15,7 @@
     {
       "contentid": "900002",
       "contenttypeid": "14",
-      "areacode": "1",
+      "lDongRegnCd": "11",
       "title": "국립중앙박물관",
       "addr1": "서울특별시 용산구 서빙고로 137",
       "tel": "02-0000-0002",
@@ -27,7 +27,7 @@
     {
       "contentid": "900003",
       "contenttypeid": "15",
-      "areacode": "1",
+      "lDongRegnCd": "11",
       "title": "서울빛초롱축제",
       "addr1": "서울특별시 종로구 청계천 일대",
       "tel": "",
@@ -39,7 +39,7 @@
     {
       "contentid": "900004",
       "contenttypeid": "12",
-      "areacode": "6",
+      "lDongRegnCd": "26",
       "title": "해운대해수욕장",
       "addr1": "부산광역시 해운대구 해운대해변로 264",
       "tel": "051-000-0004",
@@ -51,7 +51,7 @@
     {
       "contentid": "900005",
       "contenttypeid": "15",
-      "areacode": "6",
+      "lDongRegnCd": "26",
       "title": "부산불꽃축제",
       "addr1": "부산광역시 수영구 광안해변로 219",
       "tel": "051-000-0005",
@@ -63,7 +63,7 @@
     {
       "contentid": "900006",
       "contenttypeid": "39",
-      "areacode": "6",
+      "lDongRegnCd": "26",
       "title": "초량밀면",
       "addr1": "부산광역시 동구 중앙대로 225",
       "tel": "051-000-0006",
@@ -75,7 +75,7 @@
     {
       "contentid": "900007",
       "contenttypeid": "14",
-      "areacode": "32",
+      "lDongRegnCd": "51",
       "title": "뮤지엄 산",
       "addr1": "강원특별자치도 원주시 지정면 오크밸리2길 260",
       "tel": "033-000-0007",
@@ -87,7 +87,7 @@
     {
       "contentid": "900008",
       "contenttypeid": "15",
-      "areacode": "32",
+      "lDongRegnCd": "51",
       "title": "화천산천어축제",
       "addr1": "강원특별자치도 화천군 화천읍 화천천 일대",
       "tel": "033-000-0008",
@@ -99,7 +99,7 @@
     {
       "contentid": "900009",
       "contenttypeid": "39",
-      "areacode": "32",
+      "lDongRegnCd": "51",
       "title": "초당할머니순두부",
       "addr1": "강원특별자치도 강릉시 초당순두부길 77",
       "tel": "033-000-0009",
@@ -111,7 +111,7 @@
     {
       "contentid": "900010",
       "contenttypeid": "12",
-      "areacode": "39",
+      "lDongRegnCd": "50",
       "title": "성산일출봉",
       "addr1": "제주특별자치도 서귀포시 성산읍 일출로 284-12",
       "tel": "064-000-0010",
@@ -123,7 +123,7 @@
     {
       "contentid": "900011",
       "contenttypeid": "14",
-      "areacode": "39",
+      "lDongRegnCd": "50",
       "title": "국립제주박물관",
       "addr1": "제주특별자치도 제주시 일주동로 17",
       "tel": "064-000-0011",
@@ -135,7 +135,7 @@
     {
       "contentid": "900012",
       "contenttypeid": "39",
-      "areacode": "39",
+      "lDongRegnCd": "50",
       "title": "올래국수",
       "addr1": "제주특별자치도 제주시 귀아랑길 24",
       "tel": "",
