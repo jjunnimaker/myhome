@@ -25,3 +25,9 @@ dist-ssr
 
 # local preview settings
 .claude
+
+# backend
+.env
+.venv/
+__pycache__/
+.pytest_cache/
