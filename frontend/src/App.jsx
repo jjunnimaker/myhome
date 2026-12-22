@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { REGION_NAMES, CATEGORIES, sampleData, loadTours, loadOverview } from './data/tours'
 import CategoryIcon from './CategoryIcon'
+import Reviews from './Reviews'
 import './App.css'
 
 const STORAGE_KEY = 'favorites'
@@ -49,8 +50,10 @@ function Overview({ id }) {
   )
 }
 
-function PlaceCard({ place, live, liked, onToggle }) {
+function PlaceCard({ place, live, reviewsEnabled, liked, onToggle }) {
   const [broken, setBroken] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [count, setCount] = useState(place.reviewCount)
 
   return (
     <li className="card">
@@ -93,6 +96,12 @@ function PlaceCard({ place, live, liked, onToggle }) {
         {live && place.image && !broken && (
           <p className="credit">사진: 한국관광공사{place.license && ` (${place.license})`}</p>
         )}
+        {reviewsEnabled && (
+          <button type="button" className="more" aria-expanded={open} onClick={() => setOpen(!open)}>
+            후기 {count}
+          </button>
+        )}
+        {open && <Reviews placeId={place.id} onCountChange={(diff) => setCount((n) => n + diff)} />}
       </div>
     </li>
   )
@@ -197,7 +206,12 @@ function App() {
 
       <ul className="cards">
         {shown.map((p) => (
-          <PlaceCard key={p.id} place={p} live={status === 'live'} liked={favorites.includes(p.id)} onToggle={toggle} />
+          <PlaceCard
+            key={p.id}
+            place={p}
+            live={status === 'live'}
+            reviewsEnabled={status === 'live' && data.reviewsEnabled}
+            liked={favorites.includes(p.id)} onToggle={toggle} />
         ))}
       </ul>
     </main>

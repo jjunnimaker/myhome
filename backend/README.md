@@ -1,6 +1,6 @@
 # 백엔드 (FastAPI)
 
-기획: [../BACKEND.md](../BACKEND.md)
+기획: [../docs/BACKEND.md](../docs/BACKEND.md)
 
 명령은 `backend` 폴더의 PowerShell에서 실행합니다.
 

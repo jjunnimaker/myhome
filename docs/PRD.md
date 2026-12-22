@@ -36,12 +36,12 @@
 ## 6. 데이터와 기술
 
 - React + Vite (JavaScript), 화면 하나
-- 여행지 데이터: TourAPI(KorService2)를 서버(`server/tourApi.js`)에서 호출한다. 지역·카테고리 조합마다 최대 6곳과 인기 여행지 3곳. 지난 축제는 제외한다. 소개는 "소개 보기"를 누른 곳만 불러온다.
-- 호출에 실패하면 안내 문구와 함께 가상 파일 `src/data/mockTours.json` 12곳(지역별 3곳, 카테고리별 3곳)을 보여준다.
+- 여행지 데이터: TourAPI(KorService2)를 서버(`backend/app/tour_api.py`)에서 호출한다. 지역·카테고리 조합마다 최대 6곳과 인기 여행지 3곳. 지난 축제는 제외한다. 소개는 "소개 보기"를 누른 곳만 불러온다.
+- 호출에 실패하면 안내 문구와 함께 가상 파일 `frontend/src/data/mockTours.json` 12곳(지역별 3곳, 카테고리별 3곳)을 보여준다.
 - 인증키는 환경변수 `TOUR_API_KEY`로만 읽고 React 코드와 Git에 넣지 않는다.
 - 항목: `contentid`, `contenttypeid`, `lDongRegnCd`, `title`, `addr1`, `tel`, `mapx`, `mapy`, `firstimage`, `overview` (`mapx`, `mapy`는 아직 화면에서 쓰지 않음)
 - 전화번호는 가짜이고, `contentid`(경복궁 제외)는 임의 번호이며, 주소·좌표는 확인하지 않은 값
-- 화면용 변환은 `src/data/tours.js` 한 곳에서 처리(`http://` 이미지 주소는 `https://`로 바꿈)
+- 화면용 변환은 `frontend/src/data/tours.js` 한 곳에서 처리(`http://` 이미지 주소는 `https://`로 바꿈)
 
 | 코드 | 지역 (`lDongRegnCd`) | 코드 | 카테고리 (`contenttypeid`) |
 |---|---|---|---|
@@ -51,7 +51,7 @@
 | 50 | 제주 | 39 | 음식점 |
 
 - **찜 저장:** 브라우저 저장소(`localStorage`)의 `favorites`에 `contentid` 문자열만 저장
-- **사진:** 경복궁만 `public/images/gyeongbokgung.jpg` 사용. Mario Sánchez Prada, CC BY-SA 2.0 ([원본](https://commons.wikimedia.org/wiki/File:2012-05-11_Geunjeongjeon.jpg)). 출처 표시를 지우지 않는다.
+- **사진:** 경복궁만 `frontend/public/images/gyeongbokgung.jpg` 사용. Mario Sánchez Prada, CC BY-SA 2.0 ([원본](https://commons.wikimedia.org/wiki/File:2012-05-11_Geunjeongjeon.jpg)). 출처 표시를 지우지 않는다.
 
 ## 7. 예외 동작
 

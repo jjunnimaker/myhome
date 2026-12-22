@@ -2,7 +2,7 @@
 
 작성일: 2026-12-22 · DB: Supabase (PostgreSQL) · 기획: [BACKEND.md](BACKEND.md)
 
-실제 생성문은 [backend/sql/schema.sql](backend/sql/schema.sql), Python 모델은 [backend/app/models.py](backend/app/models.py)입니다. 테이블을 바꿀 때는 이 문서와 두 파일을 함께 고칩니다.
+실제 생성문은 [backend/sql/schema.sql](../backend/sql/schema.sql), Python 모델은 [backend/app/models.py](../backend/app/models.py)입니다. 테이블을 바꿀 때는 이 문서와 두 파일을 함께 고칩니다.
 
 ## 1. 전체 구조
 
@@ -148,8 +148,8 @@ limit :limit;
 | 데이터 | 있는 곳 |
 |---|---|
 | 찜 목록 | 브라우저 `localStorage`의 `favorites` |
-| 지역·종류 이름 | [src/data/tours.js](src/data/tours.js) |
-| 예시 여행지 12곳 | [src/data/mockTours.json](src/data/mockTours.json) |
+| 지역·종류 이름 | [frontend/src/data/tours.js](../frontend/src/data/tours.js) |
+| 예시 여행지 12곳 | [frontend/src/data/mockTours.json](../frontend/src/data/mockTours.json) |
 
 ## 9. 나중에 기능을 넣는다면
 

@@ -7,6 +7,7 @@ from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.errors import api_error
 
 
 def to_sqlalchemy_url(url: str) -> str:
@@ -30,5 +31,7 @@ def get_engine() -> Engine:
 
 
 def get_session() -> Iterator[Session]:
+    if not settings.database_url:
+        raise api_error(503, "DB_NOT_CONFIGURED")
     with Session(get_engine()) as session:
         yield session

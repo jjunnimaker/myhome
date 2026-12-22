@@ -1,6 +1,7 @@
 // TourAPI 구조의 데이터를 화면에서 쓰는 모양으로 바꿉니다.
 // 실제 데이터는 /api/tours에서 받고, 받지 못하면 예시 데이터(mockTours.json)를 씁니다.
 import mockData from './mockTours.json'
+import { request } from './api'
 
 export const REGIONS = { 11: '서울', 26: '부산', 51: '강원', 50: '제주' }
 // 숫자 키는 순서가 바뀌므로 버튼 순서를 따로 정합니다.
@@ -36,6 +37,7 @@ function toPlace(item) {
     credit: PHOTO_CREDITS[item.firstimage],
     license: LICENSES[item.cpyrhtDivCd],
     noCrop: item.cpyrhtDivCd === 'Type3',
+    reviewCount: item.reviewCount ?? 0,
   }
 }
 
@@ -44,18 +46,11 @@ export const sampleData = {
   popularIds: SAMPLE_POPULAR_IDS,
 }
 
-async function getJson(url) {
-  const res = await fetch(url)
-  const data = await res.json().catch(() => null)
-  if (!res.ok || !data) throw new Error(data?.error ?? `HTTP_${res.status}`)
-  return data
-}
-
 export async function loadTours() {
-  const data = await getJson('/api/tours')
-  return { places: data.items.map(toPlace), popularIds: data.popularIds }
+  const data = await request('/api/tours')
+  return { places: data.items.map(toPlace), popularIds: data.popularIds, reviewsEnabled: data.reviewsEnabled }
 }
 
 export async function loadOverview(id) {
-  return (await getJson(`/api/overview?contentId=${encodeURIComponent(id)}`)).overview
+  return (await request(`/api/overview?contentId=${encodeURIComponent(id)}`)).overview
 }

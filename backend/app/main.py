@@ -1,14 +1,17 @@
 """FastAPI 앱. 실행: uvicorn app.main:app --reload"""
 
+import logging
 from http import HTTPStatus
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from app.config import settings
+from app.routers import reviews, tours
 
 app = FastAPI(title="주말 여행지 API")
 app.add_middleware(
@@ -32,6 +35,16 @@ async def http_error(_: Request, exc: HTTPException) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 async def validation_error(_: Request, __: RequestValidationError) -> JSONResponse:
     return JSONResponse({"error": "BAD_REQUEST"}, status_code=400)
+
+
+@app.exception_handler(SQLAlchemyError)
+async def database_error(_: Request, exc: SQLAlchemyError) -> JSONResponse:
+    logging.getLogger("uvicorn.error").error("DB 오류: %s", type(exc).__name__)
+    return JSONResponse({"error": "DB_UNAVAILABLE"}, status_code=503)
+
+
+app.include_router(tours.router)
+app.include_router(reviews.router)
 
 
 @app.get("/api/health")

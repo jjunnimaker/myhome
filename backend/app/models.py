@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Identity, String, Text, func
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Identity, Integer, String, Text, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -30,7 +30,11 @@ class Place(Base):
 class Review(Base):
     __tablename__ = "reviews"
 
-    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"),  # sqlite는 테스트에서만 씁니다.
+        Identity(always=True),
+        primary_key=True,
+    )
     content_id: Mapped[str] = mapped_column(ForeignKey("places.content_id"))
     content: Mapped[str] = mapped_column(String(100))
     password_hash: Mapped[str] = mapped_column(Text)

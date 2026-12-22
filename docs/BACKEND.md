@@ -1,6 +1,6 @@
 # 백엔드 기획서: FastAPI + Supabase + 익명 후기
 
-작성일: 2026-12-22 · 버전: 1.0 (구현 전)
+작성일: 2026-12-22 · 버전: 1.1 (로컬 구현 완료, Supabase 연결·배포 전)
 
 ## 1. 목표
 
@@ -33,7 +33,7 @@ React (Cloudflare Pages) ──> FastAPI (별도 서버) ──┬──> Supaba
 
 ### 여행지 카드
 
-`src/data/tours.js`의 `toPlace`가 읽는 이름을 그대로 써서 프론트 수정을 줄인다.
+`frontend/src/data/tours.js`의 `toPlace`가 읽는 이름을 그대로 써서 프론트 수정을 줄인다.
 
 | 화면 | 응답 필드 | DB 컬럼 (`places`) |
 |---|---|---|
@@ -94,7 +94,7 @@ React (Cloudflare Pages) ──> FastAPI (별도 서버) ──┬──> Supaba
 
 ## 6. 관광 데이터 갱신
 
-`server/tourApi.js`의 규칙을 Python으로 옮긴다.
+규칙은 `backend/app/tour_api.py`와 `tour_service.py`에 있다.
 
 - 지역 4곳(11, 26, 51, 50) × 종류 4개(12, 14, 15, 39)마다 최대 6곳, 인기 여행지 3곳
 - 축제는 `searchFestival2`로 오늘 이후 것만
@@ -158,14 +158,14 @@ backend/
 | 2 | 관광 데이터 이전 | `/api/tours`, `/api/overview`가 지금 화면에서 동작 |
 | 3 | 후기 API와 테스트 | 작성·조회·수정·삭제, 틀린 비밀번호 403 |
 | 4 | 후기 화면 | 카드에서 작성·수정·삭제, 새로고침해도 유지 |
-| 5 | 정리 | `functions/`, `server/`, `vite.config.js`의 개발용 중계 삭제, 문서 갱신 |
+| 5 | 정리 | 이전 Node 중계 삭제, `frontend/`·`backend/`·`docs/` 폴더 정리 (완료) |
 | 6 | 배포 | 공개 주소에서 후기 작성 확인 |
 
 ## 11. 시작 전에 필요한 것
 
-- Supabase 가입과 프로젝트 생성, 접속 문자열을 `backend/.env`에 직접 입력
-- TourAPI 인증키 (아직 실제 호출을 확인하지 않음)
-- 컴퓨터에 Python 설치 여부 확인
+- Supabase 프로젝트 생성, 접속 문자열을 `backend/.env`에 직접 입력
+
+DB 설정이 없으면 관광 데이터는 서버 메모리에 두고, 후기 기능은 화면에서 숨긴다.
 
 ## 12. 아직 정하지 않은 것
 
